@@ -12,7 +12,7 @@ struct ContentView: View {
     var body:some View{
         NavigationStack{
             Form{
-                Section("NeuTTS Voice 0.1.0 build 1"){
+                Section("NeuTTS Voice 0.1.1 build 2"){
                     Text("NeuTTS Mini 1: NeuTTS Open License 1.1 (not OSI; commercial use limited above the licence revenue threshold). Runtime code from neuphonic/neutts under same licence; parts Apache-2.0/BSD as upstream notices state. Weights are gated on Hugging Face: you accept Neuphonic terms and use your own read token. Nothing is bundled.")
                     Text(Engine.shared.modelReady ? "Model downloaded and visible." : "Model not downloaded yet, or shared container missing. Install with iLoader so App Groups survive; do not use LiveContainer for a VoiceOver voice.")
                 }

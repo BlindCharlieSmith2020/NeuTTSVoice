@@ -19,13 +19,13 @@ public enum VoiceCatalog {
     public static func voice(id:String)->VoiceInfo{ voices.first{$0.id==id} ?? voices[0] }
     public static let files:[ModelFile]={
         var f=[
-          ModelFile(name:"neutts-backbone-q8_0.gguf",url:"https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/neutts-backbone-q8_0.gguf",approxBytes:54083840,required:true),
-          ModelFile(name:"neutts-decoder-q8_0.gguf",url:"https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/neutts-decoder-q8_0.gguf",approxBytes:24452704,required:true),
-          ModelFile(name:"config.json",url:"https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/config.json",approxBytes:209,required:false),
-          ModelFile(name:"voices.json",url:"https://raw.githubusercontent.com/neuphonic/neutts/main/neutts/voices/voices.json",approxBytes:3000,required:true),
+          ModelFile(name:"neutts-backbone-q8_0.gguf",url:"https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/neutts-backbone-q8_0.gguf",approxBytes:54083840,required:true,minBytes:40000000),
+          ModelFile(name:"neutts-decoder-q8_0.gguf",url:"https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/neutts-decoder-q8_0.gguf",approxBytes:24452704,required:true,minBytes:18000000),
+          ModelFile(name:"config.json",url:"https://huggingface.co/neuphonic/neutts-mini-1/resolve/main/config.json",approxBytes:209,required:false,minBytes:50),
+          ModelFile(name:"voices.json",url:"https://raw.githubusercontent.com/neuphonic/neutts/main/neutts/voices/voices.json",approxBytes:3713,required:true,minBytes:1000),
         ]
         for v in voices {
-            f.append(ModelFile(name:v.file,url:"https://raw.githubusercontent.com/neuphonic/neutts/main/neutts/voices/"+v.file,approxBytes:90000,required:true))
+            f.append(ModelFile(name:v.file,url:"https://raw.githubusercontent.com/neuphonic/neutts/main/neutts/voices/"+v.file,approxBytes:90000,required:true,minBytes:10000))
         }
         return f
     }()

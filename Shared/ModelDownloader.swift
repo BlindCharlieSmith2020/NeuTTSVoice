@@ -23,21 +23,28 @@ public final class ModelDownloader: NSObject, ObservableObject, URLSessionDownlo
         defer{ DispatchQueue.main.async{self.busy=false} }
         ModelStore.ensureDirectory()
         for (i,f) in files.enumerated() {
-            if ModelStore.present(f.name){ announce("\(f.name) already downloaded, \(i+1) of \(files.count)."); continue }
+            if ModelStore.present(f){ announce("\(f.name) already downloaded, \(i+1) of \(files.count)."); continue }
             announce("Downloading \(f.name), file \(i+1) of \(files.count), about \(f.approxBytes/1_000_000) megabytes.")
             currentName=f.name; lastAnnounced = -1
             do{
                 var req=URLRequest(url:URL(string:f.url)!)
-                if let token, !token.isEmpty { req.setValue("Bearer "+token, forHTTPHeaderField:"Authorization") }
+                if let token, !token.isEmpty, URL(string:f.url)?.host=="huggingface.co" { req.setValue("Bearer "+token, forHTTPHeaderField:"Authorization") }
                 let tmp:URL=try await withCheckedThrowingContinuation{ cont in
                     continuation=cont; session.downloadTask(with:req).resume()
                 }
                 let dest=ModelStore.url(f.name)
                 try? FileManager.default.removeItem(at:dest)
                 try FileManager.default.moveItem(at:tmp,to:dest)
-                if !ModelStore.present(f.name){ throw NSError(domain:"download",code:2,userInfo:[NSLocalizedDescriptionKey:"\(f.name) arrived too small - probably a sign-in or error page, not the model."]) }
+                if !ModelStore.present(f){
+                    let got=ModelStore.size(f.name); try? FileManager.default.removeItem(at:dest)
+                    throw NSError(domain:"download",code:2,userInfo:[NSLocalizedDescriptionKey:"\(f.name) arrived too small: \(got) bytes, expected about \(f.approxBytes) - probably a sign-in or error page, not the model."])
+                }
                 announce("\(f.name) done, \(ModelStore.size(f.name)/1_000_000) megabytes.")
             }catch{
+                if !f.required {
+                    announce("Optional \(f.name) skipped: \(error.localizedDescription) Continuing with the rest.")
+                    continue
+                }
                 announce("Download failed for \(f.name): \(error.localizedDescription) Check connection, check token and accepted terms, then tap Download again; finished files are kept.")
                 return
             }

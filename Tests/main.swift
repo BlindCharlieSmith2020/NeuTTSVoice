@@ -12,5 +12,10 @@ check(AppGroup.derivedGroups(bundleID:"nz.charlie.neuttsvoice.voices.TEAM123").f
 check(!VoiceCatalog.voices.isEmpty && VoiceCatalog.files.allSatisfy{$0.url.hasPrefix("https://")},"catalogue https")
 check(VoiceCatalog.voices.count==20,"20 voices")
 check(VoiceCatalog.voiceText("arthur") != nil,"arthur transcript fallback")
+let cfg=VoiceCatalog.files.first{$0.name=="config.json"}!
+check(cfg.isValid(size:209) && !cfg.isValid(size:10),"config.json small-but-valid")
+let vj=VoiceCatalog.files.first{$0.name=="voices.json"}!
+check(vj.isValid(size:3713) && !vj.isValid(size:131),"voices.json size validation")
+check(VoiceCatalog.files.filter{$0.required}.allSatisfy{$0.minBytes>0},"minBytes set")
 print(failures==0 ? "ALL TESTS PASSED" : "\(failures) FAILURES")
 exit(failures==0 ? 0 : 1)

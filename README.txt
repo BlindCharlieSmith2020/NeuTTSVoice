@@ -1,4 +1,4 @@
-# NeuTTS Voice 0.1.0 build 1
+# NeuTTS Voice 0.1.1 build 2
 
 VoiceOver / Spoken Content voice app for Charlie. Original harness; engine runtime is upstream open source, linked at build time in CI. **Ship-empty: no model weights, voices or tokens are bundled** (workflow guard fails if a model file enters the IPA). Model downloads in-app into the shared App Group container, with spoken progress every 10 percent and loud errors.
 

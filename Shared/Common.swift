@@ -48,7 +48,15 @@ public enum AudioFix {
 }
 public struct ModelFile: Identifiable, Equatable {
     public let name:String; public let url:String; public let approxBytes:Int64; public let required:Bool
+    /// Smallest believable size. Small JSON (config.json ~209 bytes) is legitimate,
+    /// so no blanket 1 KB floor: default is a quarter of expected, minimum 50 bytes.
+    public let minBytes:Int64
+    public init(name:String,url:String,approxBytes:Int64,required:Bool,minBytes:Int64?=nil){
+        self.name=name; self.url=url; self.approxBytes=approxBytes; self.required=required
+        self.minBytes=minBytes ?? max(50,approxBytes/4)
+    }
     public var id:String{name}
+    public func isValid(size:Int64)->Bool{ size>=minBytes }
 }
 public enum ModelStore {
     public static var directory: URL {
@@ -64,12 +72,17 @@ public enum ModelStore {
         let size=(try? FileManager.default.attributesOfItem(atPath:url(name).path)[.size] as? NSNumber)?.int64Value ?? 0
         return size>1024
     }
+    public static func present(_ f:ModelFile)->Bool{
+        var isDir:ObjCBool=false
+        guard FileManager.default.fileExists(atPath:url(f.name).path,isDirectory:&isDir), !isDir.boolValue else{return false}
+        return f.isValid(size:size(f.name))
+    }
     public static func size(_ name:String)->Int64{ (try? FileManager.default.attributesOfItem(atPath:url(name).path)[.size] as? NSNumber)?.int64Value ?? 0 }
     public static func diagnostics(files:[ModelFile])->String{
-        var lines=["App: NeuTTS Voice 0.1.0 build 1",
+        var lines=["App: NeuTTS Voice 0.1.1 build 2",
           "Shared container: "+(AppGroup.current.map{$0.id+" at "+$0.url.path} ?? "NONE - VoiceOver extension cannot see downloaded model. Install with iLoader (preserves App Groups), not Sideloadly/LiveContainer."),
           "Model folder: "+directory.path]
-        for f in files { lines.append("\(f.name): \(present(f.name) ? "\(size(f.name)) bytes" : "missing")") }
+        for f in files { lines.append("\(f.name): \(present(f) ? "\(size(f.name)) bytes" : "missing")") }
         lines.append("Extension last report: "+(UserDefaults(suiteName:AppGroup.current?.id)?.string(forKey:"extensionReport") ?? "none yet - open Settings, Accessibility, VoiceOver, Speech, Voices once, or restart device if list is stale"))
         return lines.joined(separator:"\n")
     }
