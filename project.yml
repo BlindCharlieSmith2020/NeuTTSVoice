@@ -1,0 +1,58 @@
+name: NeuTTSVoice
+options:
+  bundleIdPrefix: nz.charlie
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  NeuTTS:
+    path: Vendor/neutts/runtime
+targets:
+  NeuTTSVoiceExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extension
+        excludes: ["*.entitlements"]
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nz.charlie.neuttsvoice.voices
+        PRODUCT_NAME: NeuTTSVoiceExtension
+        INFOPLIST_FILE: Extension/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Extension/Extension.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: NeuTTS
+        product: NeuTTS
+  NeuTTSVoice:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["*.entitlements"]
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nz.charlie.neuttsvoice
+        PRODUCT_NAME: NeuTTSVoice
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: NeuTTSVoiceExtension
+        embed: true
+        codeSign: false
+      - package: NeuTTS
+        product: NeuTTS
+

@@ -1,0 +1,11 @@
+*.xcodeproj/
+build-dd/
+Payload/
+*.ipa
+Vendor/
+Models/
+*.gguf
+*.safetensors
+*.npy
+*.mtv
+icon.png
